@@ -1,0 +1,13 @@
+# Compiled files
+*.o
+a.out
+/server
+
+# Build directory
+build/
+
+# Editor settings
+.vscode/
+
+# Debugging files
+*.core
