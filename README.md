@@ -1,43 +1,46 @@
-# HTTP server in C
+# http-server-c
 
-A single thread handles multiple HTTP/1.1 connections on Linux. When a client
-sends half a request, the server can answer other clients while it waits for
-the rest. The [event loop](src/server.c) uses `epoll` to track which sockets
-are ready to read or write.
+The [first version](https://github.com/mateovbarszez/http-server-c/blob/9890b5e9f2f2ccd67c63d87e83ca9ed42d9462a1/main.c#L62)
+handled one connection at a time. If you sent just `GET /` and left the
+connection open, the server would sit in `recv()` and everyone else had to wait.
 
-## Run locally
+The server still runs on one thread. It now uses [epoll](src/server.c) to
+wait for activity on any socket. There's a [test](tests/integration.py#L258)
+that leaves that same request unfinished while 96 requests to `/hello` go through.
 
-Requires Linux 5.6 or newer (`openat2`), GNU Make and a C23 compiler.
+## Running it
+
+You'll need Linux 5.6 or newer for `openat2`, GNU Make and a C23 compiler.
 
 ```sh
 make run
 ```
 
-Open [127.0.0.1:8080](http://127.0.0.1:8080/) or try the server from another terminal.
+Open [127.0.0.1:8080](http://127.0.0.1:8080/) to try the routes from a browser.
+The page lives in [www/](www/). You can edit it and reload without rebuilding.
+
+To serve a different directory on another port, run `./server -r ./public -p 9000`
+after building. The server only listens on loopback.
+
+## Requests
+
+`GET` and `HEAD` work for files and for `/hello`, `/about`, `/health`, `/time`
+and `/stats`. Try `/stats` twice over the same connection.
 
 ```sh
-curl -i http://127.0.0.1:8080/hello
-curl --data-binary 'hello' http://127.0.0.1:8080/echo
+curl http://127.0.0.1:8080/stats http://127.0.0.1:8080/stats
 ```
 
-The server listens on loopback and serves files from [www/](www/).
-To change the port or directory, run `make run ARGS="-p 9000 -r ./public"`
-with an existing directory.
+With no other traffic, `requests` goes up by one and `accepted` stays the same.
 
-## Routes
+`POST /echo` sends the body back byte for byte, including embedded zeros.
 
-| Request | Response |
-| --- | --- |
-| GET / | `www/index.html` by default |
-| GET /hello | `Hello, world!` |
-| GET /about | Server description |
-| GET /health | `{"status":"ok"}` |
-| GET /stats | Accepted connections, active connections and request count |
-| GET /time | Current UTC time |
-| POST /echo | The exact bytes sent in the request body |
+```sh
+printf 'a\000b' | curl -sS --data-binary @- http://127.0.0.1:8080/echo | od -An -tx1
+# 61 00 62
+```
 
-All GET routes also accept HEAD. The server supports persistent connections
-and pipelining. Request bodies use `Content-Length`. Chunked transfer encoding
-is unsupported.
+The server handles HTTP/1.1 keep-alive and pipelining. Bodies need a
+`Content-Length` and can be up to 1 MiB. Chunked encoding isn't supported.
 
-Run `make test` for the C unit tests and Python integration tests (Python 3.9+).
+`make test` runs the C unit tests and the integration tests (Python 3.9+).
