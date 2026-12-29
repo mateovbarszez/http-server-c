@@ -1,13 +1,4 @@
-# Compiled files
-*.o
-a.out
 /server
-
-# Build directory
-build/
-
-# Editor settings
+/unit
 .vscode/
-
-# Debugging files
-*.core
+__pycache__/

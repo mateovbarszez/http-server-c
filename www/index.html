@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>httpd — HTTP server in C</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/console.js"></script>
+</head>
+<body>
+  <main>
+    <h1><span role="img" aria-label="httpd"> _     _   _             _
+| |__ | |_| |_ _ __   __| |
+| '_ \| __| __| '_ \ / _` |
+| | | | |_| |_| |_) | (_| |
+|_| |_|\__|\__| .__/ \__,_|
+              |_|</span></h1>
+    <p>A small HTTP/1.1 server written in C for Linux.</p>
+    <nav aria-label="GET requests">
+      GET
+      <a href="/health">/health</a>
+      <a href="/time">/time</a>
+      <a href="/stats">/stats</a>
+      <a href="/hello">/hello</a>
+      <a href="/about">/about</a>
+    </nav>
+    <form action="/echo" method="post" hidden>
+      <label for="message">POST /echo</label>
+      <input id="message" name="message" value="Hello, world!" maxlength="256" required>
+      <button type="submit">Send</button>
+    </form>
+    <pre aria-live="polite" aria-atomic="true"></pre>
+    <p><a href="https://github.com/mateovbarszez/http-server-c">Source code</a></p>
+  </main>
+</body>
+</html>
